@@ -6,15 +6,11 @@
       {
         "runtime": "automatic"
       }
-    ]
-  ],
-  "plugins": [
-    "@babel/plugin-transform-class-properties",
-    "@babel/plugin-transform-object-rest-spread",
+    ],
     [
-      "@babel/plugin-transform-react-jsx",
+      "@babel/preset-typescript",
       {
-        "runtime": "automatic"
+        "allowDeclareFields": true
       }
     ]
   ],

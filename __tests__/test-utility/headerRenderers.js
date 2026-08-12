@@ -1,11 +1,12 @@
 import React from 'react';
-import { render } from 'react-testing-library';
+import { render } from '@testing-library/react';
 import DateHeader from 'lib/headers/DateHeader';
 import SidebarHeader from 'lib/headers/SidebarHeader';
 import TimelineHeaders from 'lib/headers/TimelineHeaders';
 import CustomHeader from 'lib/headers/CustomHeader'
 
 import { RenderHeadersWrapper } from './header-renderer';
+import { formatDate } from './index';
 export function renderSidebarHeaderWithCustomValues({ variant = undefined, props, timelineState, headersState, extraProps } = {}) {
   return render(<RenderHeadersWrapper timelineState={timelineState} headersState={headersState}>
     <TimelineHeaders>
@@ -137,19 +138,21 @@ export function getCustomHeadersInTimeline({
             return (
               <div data-testid="customHeader" {...getRootProps(data)}>
                 {intervals.map(interval => {
+                  const { key, ...intervalProps } = getIntervalProps({
+                    interval,
+                    style: intervalStyle
+                  })
                   return (
                     <div
+                      key={key}
                       data-testid="customHeaderInterval"
                       onClick={() => {
                         showPeriod(interval.startTime, interval.endTime)
                       }}
-                      {...getIntervalProps({
-                        interval,
-                        style: intervalStyle
-                      })}
+                      {...intervalProps}
                     >
                       <div className="sticky">
-                        {interval.startTime.format('DD/MM/YYYY')}
+                        {formatDate(interval.startTime, 'DD/MM/YYYY')}
                       </div>
                     </div>
                   )
