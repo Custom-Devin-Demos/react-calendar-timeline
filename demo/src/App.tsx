@@ -19,6 +19,7 @@ import CustomInfoLabel from './demo-custom-info-label'
 import ControledSelect from './demo-controlled-select'
 import ControlledScrolling from './demo-controlled-scrolling'
 import NonScrollableTimeline from './demo-non-scrollable-timeline'
+import RestaurantShifts from './demo-restaurant-shifts'
 
 const loader = () => 'loading'
 const routes: RouteObject[] = [
@@ -75,6 +76,10 @@ const routes: RouteObject[] = [
   {
     path: '/NonScrollableTimeline',
     Component: withLayout(NonScrollableTimeline),
+  },
+  {
+    path: '/RestaurantShifts',
+    Component: withLayout(RestaurantShifts),
   }
 ]
 
