@@ -16,6 +16,9 @@ const DAY = 24 * 60 * 60 * 1000
 const DRAG_SNAP = 15 * 60 * 1000
 const INITIAL_TIMEZONE = SUPPORTED_TIMEZONES[0]
 
+/** An employee row carrying its weekly totals, so sidebar rows re-render when hours change. */
+type EmployeeRow = Employee & { totalHours: number; overtimeHours: number }
+
 export default function RestaurantShifts() {
   // The schedule is seeded once, in a fixed timezone, so switching the display timezone
   // re-renders the same shifts rather than regenerating them.
@@ -26,9 +29,16 @@ export default function RestaurantShifts() {
 
   const conflicts = useMemo(() => detectConflicts(shifts, employees, { timezone }), [shifts, employees, timezone])
   const conflictMap = useMemo(() => conflictsByShiftId(conflicts), [conflicts])
-  const totalsByEmployee = useMemo(() => {
+  // The sidebar only re-renders when the elements of `groups` change identity, so the weekly
+  // totals ride along on the group objects instead of being read from a separate map.
+  const employeeRows = useMemo<EmployeeRow[]>(() => {
     const totals = weeklyHoursByEmployee(shifts, employees, schedule.weekStartMs, timezone)
-    return new Map(totals.map((row) => [row.employeeId, row]))
+    const byId = new Map(totals.map((row) => [row.employeeId, row]))
+    return employees.map((employee) => ({
+      ...employee,
+      totalHours: byId.get(employee.id)?.totalHours ?? 0,
+      overtimeHours: byId.get(employee.id)?.overtimeHours ?? 0,
+    }))
   }, [shifts, employees, schedule.weekStartMs, timezone])
 
   const handleItemMove = (itemId: string | number, dragTime: number, newGroupOrder: number) => {
@@ -62,18 +72,16 @@ export default function RestaurantShifts() {
     <ShiftItemRenderer {...props} conflicts={conflictMap[String(props.item.id)] ?? []} />
   )
 
-  const renderEmployeeHours = (employee: Employee) => {
-    const totals = totalsByEmployee.get(employee.id)
-    if (!totals) return null
-    return (
-      <span className={totals.overtimeHours > 0 ? 'rct-employee-hours rct-employee-hours--overtime' : 'rct-employee-hours'}>
-        {totals.totalHours}h / {employee.maxWeeklyHours}h
-        {totals.overtimeHours > 0 ? ` (+${totals.overtimeHours} OT)` : ''}
-      </span>
-    )
-  }
+  const renderEmployeeHours = (employee: EmployeeRow) => (
+    <span
+      className={employee.overtimeHours > 0 ? 'rct-employee-hours rct-employee-hours--overtime' : 'rct-employee-hours'}
+    >
+      {employee.totalHours}h / {employee.maxWeeklyHours}h
+      {employee.overtimeHours > 0 ? ` (+${employee.overtimeHours} OT)` : ''}
+    </span>
+  )
 
-  const groupRenderer = ({ group, isRightSidebar }: ReactCalendarGroupRendererProps<Employee>) => (
+  const groupRenderer = ({ group, isRightSidebar }: ReactCalendarGroupRendererProps<EmployeeRow>) => (
     <EmployeeGroupRenderer group={group} isRightSidebar={isRightSidebar} renderExtra={renderEmployeeHours} />
   )
 
@@ -95,8 +103,8 @@ export default function RestaurantShifts() {
         </div>
       </header>
 
-      <Timeline<Shift, Employee>
-        groups={employees}
+      <Timeline<Shift, EmployeeRow>
+        groups={employeeRows}
         items={shifts}
         keys={defaultKeys}
         defaultTimeStart={schedule.weekStartMs}

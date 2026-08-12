@@ -24,7 +24,9 @@ export default function WeeklyTotalsPanel({ employees, shifts, weekStartMs, time
   return (
     <div className={className} style={{ fontFamily: 'sans-serif', fontSize: 12, border: '1px solid #ddd', borderRadius: 4, padding: 12 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 8 }}>
-        <strong style={{ fontSize: 13 }}>Weekly hours</strong>
+        <strong style={{ fontSize: 13 }}>
+          Weekly hours · {dayKeys[0]} – {dayKeys[dayKeys.length - 1]}
+        </strong>
         <span style={{ color: '#666' }}>{timezone}</span>
       </div>
 
@@ -83,6 +85,11 @@ export default function WeeklyTotalsPanel({ employees, shifts, weekStartMs, time
           </tr>
         </tfoot>
       </table>
+
+      <p style={{ margin: '8px 0 0', color: '#777' }}>
+        The payroll week is Monday 00:00 – Monday 00:00 wall-clock in {timezone}, so switching timezone moves the
+        window and hours falling outside it are not counted.
+      </p>
     </div>
   )
 }

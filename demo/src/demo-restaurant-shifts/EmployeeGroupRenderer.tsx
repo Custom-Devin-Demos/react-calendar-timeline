@@ -2,14 +2,18 @@ import type { ReactNode } from 'react'
 
 import type { Employee } from '../../../src/demo/restaurant/types'
 
-type Props = {
-  group: Employee
+type Props<E extends Employee = Employee> = {
+  group: E
   isRightSidebar?: boolean
   /** Slot for extra per-employee content (e.g. weekly totals) injected by the page. */
-  renderExtra?: (employee: Employee) => ReactNode
+  renderExtra?: (employee: E) => ReactNode
 }
 
-export default function EmployeeGroupRenderer({ group, isRightSidebar, renderExtra }: Props) {
+export default function EmployeeGroupRenderer<E extends Employee = Employee>({
+  group,
+  isRightSidebar,
+  renderExtra,
+}: Props<E>) {
   return (
     <div className={`rct-employee-group${isRightSidebar ? ' rct-employee-group--right' : ''}`}>
       <div className="rct-employee-name">{group.name}</div>
