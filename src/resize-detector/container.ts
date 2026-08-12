@@ -34,7 +34,7 @@ export type ListenerParam<T extends object> = {
   props: T,
   resize: (props: T) => void,
   _erdWidth: number,
-  container: HTMLElement | React.RefObject<HTMLElement>
+  container: HTMLElement | React.RefObject<HTMLElement | null>
 }
 
 function removeListener<T extends object>(component: ListenerParam<T>) {
