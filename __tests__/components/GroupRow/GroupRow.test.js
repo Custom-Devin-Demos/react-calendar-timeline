@@ -1,5 +1,5 @@
 import React from 'react'
-import { mount, render } from 'enzyme'
+import { render, fireEvent, cleanup } from '@testing-library/react'
 import { noop } from 'test-utility'
 import GroupRow from 'lib/row/GroupRow'
 
@@ -13,78 +13,59 @@ const defaultProps = {
   group: {}
 }
 
-// using mount to be able to interact with element, render
-// to assert dom level props (styles, className)
+const renderGroupRow = props => {
+  const { container } = render(<GroupRow {...defaultProps} {...props} />)
+  return container.firstChild
+}
+
 describe('GroupRow', () => {
+  afterEach(cleanup)
+
   it('calls passed in onDoubleClick', () => {
     const onDoubleClickMock = jest.fn()
-    const props = {
-      ...defaultProps,
-      onDoubleClick: onDoubleClickMock
-    }
+    const row = renderGroupRow({ onDoubleClick: onDoubleClickMock })
 
-    const wrapper = mount(<GroupRow {...props} />)
-
-    wrapper.simulate('doubleclick')
+    fireEvent.doubleClick(row)
 
     expect(onDoubleClickMock).toHaveBeenCalledTimes(1)
   })
 
   it('calls passed in onClick', () => {
     const onClickMock = jest.fn()
-    const props = {
-      ...defaultProps,
-      onClick: onClickMock
-    }
+    const row = renderGroupRow({ onClick: onClickMock })
 
-    const wrapper = mount(<GroupRow {...props} />)
-
-    wrapper.simulate('click')
+    fireEvent.mouseDown(row)
+    fireEvent.mouseUp(row)
+    fireEvent.click(row)
 
     expect(onClickMock).toHaveBeenCalledTimes(1)
   })
 
   it('calls passed in onContextMenu', () => {
     const onContextMenuMock = jest.fn()
-    const props = {
-      ...defaultProps,
-      onContextMenu: onContextMenuMock
-    }
+    const row = renderGroupRow({ onContextMenu: onContextMenuMock })
 
-    const wrapper = mount(<GroupRow {...props} />)
-
-    wrapper.simulate('contextmenu')
+    fireEvent.contextMenu(row)
 
     expect(onContextMenuMock).toHaveBeenCalledTimes(1)
   })
+
   it('assigns "rct-hl-even" class if isEvenRow is true', () => {
-    const props = {
-      ...defaultProps,
-      isEvenRow: true
-    }
+    const row = renderGroupRow({ isEvenRow: true })
 
-    const wrapper = render(<GroupRow {...props} />)
-
-    expect(wrapper.prop('class').trim()).toBe('rct-hl-even')
+    expect(row.getAttribute('class').trim()).toBe('rct-hl-even')
   })
+
   it('assigns "rct-hl-odd" if isEvenRow is false', () => {
-    const props = {
-      ...defaultProps,
-      isEvenRow: false
-    }
+    const row = renderGroupRow({ isEvenRow: false })
 
-    const wrapper = render(<GroupRow {...props} />)
-
-    expect(wrapper.prop('class').trim()).toBe('rct-hl-odd')
+    expect(row.getAttribute('class').trim()).toBe('rct-hl-odd')
   })
+
   it('passes style prop to style', () => {
-    const props = {
-      ...defaultProps,
-      style: { border: '1px solid black' }
-    }
+    const style = { border: '1px solid black' }
+    const row = renderGroupRow({ style })
 
-    const wrapper = render(<GroupRow {...props} />)
-
-    expect(wrapper.prop('style').border).toBe(props.style.border)
+    expect(row.style.border).toBe(style.border)
   })
 })

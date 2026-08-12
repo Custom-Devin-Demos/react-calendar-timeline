@@ -1,6 +1,6 @@
 import React from 'react'
 import moment from 'moment'
-import { mount } from 'enzyme'
+import { render, cleanup } from '@testing-library/react'
 import Timeline from 'lib/Timeline'
 import { noop } from 'test-utility'
 
@@ -10,42 +10,50 @@ const defaultProps = {
   groups: []
 }
 
-xdescribe('Timeline', () => {
+describe('Timeline', () => {
+  afterEach(cleanup)
+
   describe('initialiation', () => {
     it('sets the visibleTime properties to defaultTime props', () => {
-      const defaultTimeStart = moment('2018-01-01')
-      const defaultTimeEnd = moment('2018-03-01')
+      const defaultTimeStart = moment('2018-01-01').valueOf()
+      const defaultTimeEnd = moment('2018-03-01').valueOf()
+      const timeline = React.createRef()
 
-      const props = {
-        ...defaultProps,
-        defaultTimeStart,
-        defaultTimeEnd
-      }
+      render(
+        <Timeline
+          {...defaultProps}
+          ref={timeline}
+          defaultTimeStart={defaultTimeStart}
+          defaultTimeEnd={defaultTimeEnd}
+        />
+      )
 
-      const wrapper = mount(<Timeline {...props} />)
-
-      expect(wrapper.state()).toMatchObject({
-        visibleTimeStart: defaultTimeStart.valueOf(),
-        visibleTimeEnd: defaultTimeEnd.valueOf()
+      expect(timeline.current.state).toMatchObject({
+        visibleTimeStart: defaultTimeStart,
+        visibleTimeEnd: defaultTimeEnd
       })
     })
+
     it('sets the visibleTime properties to visibleTime props', () => {
       const visibleTimeStart = moment('2018-01-01').valueOf()
       const visibleTimeEnd = moment('2018-03-01').valueOf()
+      const timeline = React.createRef()
 
-      const props = {
-        ...defaultProps,
-        visibleTimeStart,
-        visibleTimeEnd
-      }
+      render(
+        <Timeline
+          {...defaultProps}
+          ref={timeline}
+          visibleTimeStart={visibleTimeStart}
+          visibleTimeEnd={visibleTimeEnd}
+        />
+      )
 
-      const wrapper = mount(<Timeline {...props} />)
-
-      expect(wrapper.state()).toMatchObject({
+      expect(timeline.current.state).toMatchObject({
         visibleTimeStart,
         visibleTimeEnd
       })
     })
+
     it('throws error if neither visibleTime or defaultTime props are passed', () => {
       const props = {
         ...defaultProps,
@@ -55,7 +63,7 @@ xdescribe('Timeline', () => {
         defaultTimeEnd: undefined
       }
       jest.spyOn(global.console, 'error').mockImplementation(noop)
-      expect(() => mount(<Timeline {...props} />)).toThrow(
+      expect(() => render(<Timeline {...props} />)).toThrow(
         'You must provide either "defaultTimeStart" and "defaultTimeEnd" or "visibleTimeStart" and "visibleTimeEnd" to initialize the Timeline'
       )
       jest.restoreAllMocks()

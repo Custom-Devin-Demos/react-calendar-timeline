@@ -1,5 +1,5 @@
 import React from 'react'
-import { mount } from 'enzyme'
+import { render, cleanup } from '@testing-library/react'
 import Timeline from 'lib/Timeline'
 
 import moment from 'moment'
@@ -15,133 +15,119 @@ const items = [
     id: 1,
     group: 1,
     title: 'item 1',
-    start_time: moment('1995-12-25'),
-    end_time: moment('1995-12-25').add(1, 'hour')
+    start_time: moment('1995-12-25').valueOf(),
+    end_time: moment('1995-12-25')
+      .add(1, 'hour')
+      .valueOf()
   },
   {
     id: 2,
     group: 2,
     title: 'item 2',
-    start_time: moment('1995-12-25').add(-0.5, 'hour'),
-    end_time: moment('1995-12-25').add(0.5, 'hour')
+    start_time: moment('1995-12-25')
+      .add(-0.5, 'hour')
+      .valueOf(),
+    end_time: moment('1995-12-25')
+      .add(0.5, 'hour')
+      .valueOf()
   },
   {
     id: 3,
     group: 3,
     title: 'item 3',
-    start_time: moment('1995-12-25').add(2, 'hour'),
-    end_time: moment('1995-12-25').add(3, 'hour')
+    start_time: moment('1995-12-25')
+      .add(2, 'hour')
+      .valueOf(),
+    end_time: moment('1995-12-25')
+      .add(3, 'hour')
+      .valueOf()
   }
 ]
 
-xdescribe('Timeline', () => {
+const defaultTimeProps = {
+  defaultTimeStart: moment('1995-12-25')
+    .add(-12, 'hour')
+    .valueOf(),
+  defaultTimeEnd: moment('1995-12-25')
+    .add(12, 'hour')
+    .valueOf()
+}
+
+const renderedItems = container =>
+  Array.from(container.querySelectorAll('.rct-items > *')).map(item => ({
+    title: item.textContent,
+    top: parseFloat(item.style.top)
+  }))
+
+describe('Timeline', () => {
+  afterEach(cleanup)
+
   it('shows grouping no matter of the group order', () => {
-    const wrapper = mount(
-      <Timeline
-        groups={groups}
-        items={items}
-        defaultTimeStart={moment('1995-12-25').add(-12, 'hour')}
-        defaultTimeEnd={moment('1995-12-25').add(12, 'hour')}
-      />
+    const { container } = render(
+      <Timeline groups={groups} items={items} {...defaultTimeProps} />
     )
 
-    // get the items parent
-    const itemsRendered = wrapper.find('.rct-items')
+    const itemsOrder = renderedItems(container).sort((a, b) => a.top - b.top)
 
-    // array will hold the title and top-position for each item
-    var itemsOrder = []
-
-    // read for every item the title and the top-value and push it to itemsOrder[]
-    itemsRendered.props().children.forEach(itemRendered =>
-      itemsOrder.push({
-        title: itemRendered.props.item.title,
-        top: itemRendered.props.dimensions.top
-      })
-    )
-
-    // order the array by top-attribute
-    itemsOrder = itemsOrder.sort((a, b) => a.top - b.top)
     expect(itemsOrder[0].title).toBe('item 2')
     expect(itemsOrder[1].title).toBe('item 1')
     expect(itemsOrder[2].title).toBe('item 3')
   })
+
   it('assigns top dimension to all items', () => {
-    const wrapper = mount(
-      <Timeline
-        groups={groups}
-        items={items}
-        defaultTimeStart={moment('1995-12-25').add(-12, 'hour')}
-        defaultTimeEnd={moment('1995-12-25').add(12, 'hour')}
-      />
+    const { container } = render(
+      <Timeline groups={groups} items={items} {...defaultTimeProps} />
     )
 
-    // get the items parent
-    const itemsRendered = wrapper.find('.rct-items')
-    itemsRendered.props().children.forEach(item => {
-      expect(item.props.dimensions.top).not.toBeNull()
+    renderedItems(container).forEach(item => {
+      expect(item.top).not.toBeNaN()
     })
   })
 
   it('renders component with empty groups', () => {
-    let allCorrect = true
-    try {
-      mount(
-        <Timeline
-          groups={[]}
-          items={items}
-          defaultTimeStart={moment('1995-12-25').add(-12, 'hour')}
-          defaultTimeEnd={moment('1995-12-25').add(12, 'hour')}
-        />
-      )
-    } catch (err) {
-      allCorrect = false
-    }
-    expect(allCorrect).toBe(true)
+    expect(() =>
+      render(<Timeline groups={[]} items={items} {...defaultTimeProps} />)
+    ).not.toThrow()
   })
 
   it('renders items without corresponding group', () => {
-    let itemsNoValidGroup = [
+    const itemsNoValidGroup = [
       {
-        start_time: moment('1995-12-25').add(-2, 'hour'),
-        end_time: moment('1995-12-25').add(2, 'hour'),
+        start_time: moment('1995-12-25')
+          .add(-2, 'hour')
+          .valueOf(),
+        end_time: moment('1995-12-25')
+          .add(2, 'hour')
+          .valueOf(),
         group: -1, // this ID is not found in groups!
         id: 1,
         title: 'Title'
       }
     ]
 
-    let allCorrect = true
-    try {
-      mount(
+    expect(() =>
+      render(
         <Timeline
           groups={groups}
           items={itemsNoValidGroup}
-          defaultTimeStart={moment('1995-12-25').add(-12, 'hour')}
-          defaultTimeEnd={moment('1995-12-25').add(12, 'hour')}
+          {...defaultTimeProps}
         />
       )
-    } catch (err) {
-      allCorrect = false
-    }
-    expect(allCorrect).toBe(true)
+    ).not.toThrow()
   })
 
   it('passes correct props to plugins', () => {
-    let Plugin = () => <div className="test-plugin" />
-    const wrapper = mount(
-      <Timeline
-        groups={[]}
-        items={items}
-        stackItems
-        defaultTimeStart={moment('1995-12-25').add(-12, 'hour')}
-        defaultTimeEnd={moment('1995-12-25').add(12, 'hour')}
-      >
+    const pluginProps = {}
+    const Plugin = props => {
+      Object.assign(pluginProps, props)
+      return <div className="test-plugin" />
+    }
+
+    render(
+      <Timeline groups={[]} items={items} stackItems {...defaultTimeProps}>
         <Plugin />
       </Timeline>
     )
-
-    const pluginRendered = wrapper.find('Plugin')
-    const pluginProps = pluginRendered.props()
 
     expect(typeof pluginProps.canvasTimeStart).toBe('number')
     expect(typeof pluginProps.canvasTimeEnd).toBe('number')
@@ -164,75 +150,36 @@ xdescribe('Timeline', () => {
   })
 
   it('should render items', () => {
-    const props = {
-      items: items,
-      groups: groups,
-      defaultTimeStart: moment('1995-12-25').add(-12, 'hour'),
-      defaultTimeEnd : moment('1995-12-25').add(12, 'hour'),
-    }
+    const { container } = render(
+      <Timeline items={items} groups={groups} {...defaultTimeProps} />
+    )
 
-    const wrapper = mount(<Timeline {...props} />)
-    expect(wrapper.find('div.rct-item').length).toEqual(3)
+    expect(container.querySelectorAll('div.rct-item')).toHaveLength(3)
   })
 
   it('should render custom elements using itemRenderer with title', () => {
-    const props = {
-      items: items,
-      groups: groups,
-      defaultTimeStart: moment('1995-12-25').add(-12, 'hour'),
-      defaultTimeEnd : moment('1995-12-25').add(12, 'hour'),
-      itemRenderer: ({
-        item,
-        timelineContext,
-        itemContext,
-        getItemProps,
-        getResizeProps
-      }) => {
-        const {
-          left: leftResizeProps,
-          right: rightResizeProps
-        } = getResizeProps()
-
-        return <h1 {...getItemProps(item.itemProps)}>{itemContext.title}</h1>
-      }
+    const itemRenderer = ({ item, itemContext, getItemProps }) => {
+      const { key, ...itemProps } = getItemProps(item.itemProps)
+      return (
+        <h1 key={key} {...itemProps}>
+          {itemContext.title}
+        </h1>
+      )
     }
 
-    const wrapper = mount(<Timeline {...props} />)
-    const wrapperItems = wrapper.find('h1.rct-item')
-    expect(wrapperItems.length).toEqual(3)
+    const { container } = render(
+      <Timeline
+        items={items}
+        groups={groups}
+        itemRenderer={itemRenderer}
+        {...defaultTimeProps}
+      />
+    )
+
+    const wrapperItems = container.querySelectorAll('h1.rct-item')
+    expect(wrapperItems).toHaveLength(3)
     wrapperItems.forEach((item, index) => {
-      expect(item.text()).toEqual(items[index].title)
+      expect(item.textContent).toEqual(items[index].title)
     })
   })
-
-  it('should render custom elements using itemRenderer with title', () => {
-    const props = {
-      items: items,
-      groups: groups,
-      defaultTimeStart: moment('1995-12-25').add(-12, 'hour'),
-      defaultTimeEnd : moment('1995-12-25').add(12, 'hour'),
-      itemRenderer: ({
-        item,
-        timelineContext,
-        itemContext,
-        getItemProps,
-        getResizeProps
-      }) => {
-        const {
-          left: leftResizeProps,
-          right: rightResizeProps
-        } = getResizeProps()
-
-        return <h1 {...getItemProps(item.itemProps)}>{itemContext.title}</h1>
-      }
-    }
-
-    const wrapper = mount(<Timeline {...props} />)
-    const wrapperItems = wrapper.find('h1.rct-item')
-    expect(wrapperItems.length).toEqual(3)
-    wrapperItems.forEach((item, index) => {
-      expect(item.text()).toEqual(items[index].title)
-    })
-  })
-
 })

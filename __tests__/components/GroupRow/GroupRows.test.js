@@ -1,5 +1,5 @@
 import React from 'react'
-import { mount } from 'enzyme'
+import { render, cleanup } from '@testing-library/react'
 import { noop } from 'test-utility'
 import GroupRows from 'lib/row/GroupRows'
 
@@ -30,10 +30,12 @@ const defaultProps = {
 }
 
 describe('GroupRows', () => {
-  it('passes props and get right height for first group', () => {
-    const wrapper = mount(<GroupRows {...defaultProps} />);
+  afterEach(cleanup)
 
-    const component = wrapper.find('GroupRow').first();
-    expect(component.prop('style').height).toBe('30px');
+  it('passes props and get right height for first group', () => {
+    const { container } = render(<GroupRows {...defaultProps} />)
+
+    const firstRow = container.firstChild.firstChild
+    expect(firstRow.style.height).toBe('30px')
   })
 })

@@ -1,5 +1,5 @@
 import React from 'react'
-import { mount } from 'enzyme'
+import { render, cleanup } from '@testing-library/react'
 import Sidebar from 'lib/layout/Sidebar'
 
 const defaultProps = {
@@ -35,11 +35,13 @@ const defaultProps = {
   }
 }
 
-describe('GroupRows', () => {
-  it('passes props and get right height for first group', () => {
-    const wrapper = mount(<Sidebar {...defaultProps} />);
+describe('Sidebar', () => {
+  afterEach(cleanup)
 
-    const component = wrapper.find('div.rct-sidebar-row').first();
-    expect(component.prop('style').height).toBe('30px');
+  it('passes props and get right height for first group', () => {
+    const { container } = render(<Sidebar {...defaultProps} />)
+
+    const firstRow = container.querySelectorAll('div.rct-sidebar-row')[0]
+    expect(firstRow.style.height).toBe('30px')
   })
 })

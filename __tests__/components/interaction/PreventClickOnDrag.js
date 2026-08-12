@@ -1,148 +1,85 @@
 import React from 'react'
-import { mount } from 'enzyme'
+import { render, fireEvent, cleanup } from '@testing-library/react'
 import { noop } from 'test-utility'
 import PreventClickOnDrag from 'lib/interaction/PreventClickOnDrag'
 
 const defaultClickTolerance = 10
+
+const renderPreventClickOnDrag = (children, props = {}) => {
+  const { container } = render(
+    <PreventClickOnDrag clickTolerance={defaultClickTolerance} {...props}>
+      {children}
+    </PreventClickOnDrag>
+  )
+  return container.firstChild
+}
+
+const drag = (element, from, to) => {
+  fireEvent.mouseDown(element, { clientX: from })
+  fireEvent.mouseUp(element, { clientX: to })
+  fireEvent.click(element)
+}
+
 describe('PreventClickOnDrag', () => {
+  afterEach(cleanup)
+
   it('should prevent click if element is dragged further than clickTolerance pixels forwards', () => {
     const onClickMock = jest.fn()
-    const wrapper = mount(
-      <PreventClickOnDrag
-        onClick={onClickMock}
-        clickTolerance={defaultClickTolerance}
-      >
-        <div />
-      </PreventClickOnDrag>
-    )
+    const element = renderPreventClickOnDrag(<div />, { onClick: onClickMock })
 
-    const originalClientX = 100
-
-    wrapper.simulate('mousedown', {
-      clientX: originalClientX
-    })
-    wrapper.simulate('mouseup', {
-      clientX: originalClientX + defaultClickTolerance + 1
-    })
-    wrapper.simulate('click')
+    drag(element, 100, 100 + defaultClickTolerance + 1)
 
     expect(onClickMock).not.toHaveBeenCalled()
   })
 
   it('should prevent click if element is dragged further than clickTolerance pixels backwards', () => {
     const onClickMock = jest.fn()
-    const wrapper = mount(
-      <PreventClickOnDrag
-        onClick={onClickMock}
-        clickTolerance={defaultClickTolerance}
-      >
-        <div />
-      </PreventClickOnDrag>
-    )
-    const originalClientX = 100
+    const element = renderPreventClickOnDrag(<div />, { onClick: onClickMock })
 
-    wrapper.simulate('mousedown', {
-      clientX: originalClientX
-    })
-    wrapper.simulate('mouseup', {
-      clientX: originalClientX - defaultClickTolerance - 1
-    })
-    wrapper.simulate('click')
+    drag(element, 100, 100 - defaultClickTolerance - 1)
 
     expect(onClickMock).not.toHaveBeenCalled()
   })
+
   it('should not prevent click if element is dragged less than clickTolerance pixels forwards', () => {
     const onClickMock = jest.fn()
-    const wrapper = mount(
-      <PreventClickOnDrag
-        onClick={onClickMock}
-        clickTolerance={defaultClickTolerance}
-      >
-        <div />
-      </PreventClickOnDrag>
-    )
-    const originalClientX = 100
+    const element = renderPreventClickOnDrag(<div />, { onClick: onClickMock })
 
-    wrapper.simulate('mousedown', {
-      clientX: originalClientX
-    })
-
-    wrapper.simulate('mouseup', {
-      clientX: originalClientX + defaultClickTolerance - 1
-    })
-    wrapper.simulate('click')
+    drag(element, 100, 100 + defaultClickTolerance - 1)
 
     expect(onClickMock).toHaveBeenCalledTimes(1)
   })
 
   it('should not prevent click if element is dragged less than clickTolerance pixels backwards', () => {
     const onClickMock = jest.fn()
-    const wrapper = mount(
-      <PreventClickOnDrag
-        onClick={onClickMock}
-        clickTolerance={defaultClickTolerance}
-      >
-        <div />
-      </PreventClickOnDrag>
-    )
-    const originalClientX = 100
+    const element = renderPreventClickOnDrag(<div />, { onClick: onClickMock })
 
-    wrapper.simulate('mousedown', {
-      clientX: originalClientX
-    })
-
-    wrapper.simulate('mouseup', {
-      clientX: originalClientX - defaultClickTolerance + 1
-    })
-    wrapper.simulate('click')
+    drag(element, 100, 100 - defaultClickTolerance + 1)
 
     expect(onClickMock).toHaveBeenCalledTimes(1)
   })
+
   it('should not prevent click if first interaction was drag but second is click', () => {
     const onClickMock = jest.fn()
-    const wrapper = mount(
-      <PreventClickOnDrag
-        onClick={onClickMock}
-        clickTolerance={defaultClickTolerance}
-      >
-        <div />
-      </PreventClickOnDrag>
-    )
+    const element = renderPreventClickOnDrag(<div />, { onClick: onClickMock })
 
-    const originalClientX = 100
-
-    wrapper.simulate('mousedown', {
-      clientX: originalClientX
-    })
-    wrapper.simulate('mouseup', {
-      clientX: originalClientX + defaultClickTolerance + 1
-    })
-    wrapper.simulate('click')
+    drag(element, 100, 100 + defaultClickTolerance + 1)
 
     expect(onClickMock).not.toHaveBeenCalled()
 
-    wrapper.simulate('mousedown', {
-      clientX: originalClientX
-    })
-    wrapper.simulate('mouseup', {
-      clientX: originalClientX + defaultClickTolerance - 1 // less thanthreshold
-    })
-    wrapper.simulate('click')
+    drag(element, 100, 100 + defaultClickTolerance - 1)
 
     expect(onClickMock).toHaveBeenCalled()
   })
+
   it('calls all other event handlers in wrapped component', () => {
     const doubleClickMock = jest.fn()
-    const wrapper = mount(
-      <PreventClickOnDrag
-        onClick={jest.fn()}
-        clickTolerance={defaultClickTolerance}
-      >
-        <div onDoubleClick={doubleClickMock} />
-      </PreventClickOnDrag>
+    const element = renderPreventClickOnDrag(
+      <div onDoubleClick={doubleClickMock} />,
+      { onClick: jest.fn() }
     )
 
-    wrapper.simulate('doubleclick', {})
+    fireEvent.doubleClick(element)
 
     expect(doubleClickMock).toHaveBeenCalled()
   })
@@ -151,7 +88,7 @@ describe('PreventClickOnDrag', () => {
     // dont emit propType error
     jest.spyOn(global.console, 'error').mockImplementation(noop)
     expect(() =>
-      mount(
+      render(
         <PreventClickOnDrag
           onClick={noop}
           clickTolerance={defaultClickTolerance}

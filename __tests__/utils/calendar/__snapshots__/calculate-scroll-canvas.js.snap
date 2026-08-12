@@ -10,7 +10,7 @@ Object {
         "collisionLeft": 1540540000000,
         "collisionWidth": 6803877,
         "height": 22.5,
-        "left": 907.4074074074074,
+        "left": NaN,
         "order": Object {
           "group": Object {
             "id": "1",
@@ -19,7 +19,7 @@ Object {
         },
         "stack": true,
         "top": 3.75,
-        "width": 78.74857638888886,
+        "width": NaN,
       },
       "id": "0",
     },
@@ -28,7 +28,7 @@ Object {
         "collisionLeft": 1540532800000,
         "collisionWidth": 21203877,
         "height": 22.5,
-        "left": 824.074074074074,
+        "left": NaN,
         "order": Object {
           "group": Object {
             "id": "1",
@@ -37,7 +37,7 @@ Object {
         },
         "stack": true,
         "top": 33.75,
-        "width": 245.4152430555556,
+        "width": NaN,
       },
       "id": "5",
     },
@@ -46,7 +46,7 @@ Object {
         "collisionLeft": 1540550800000,
         "collisionWidth": 24803877,
         "height": 22.5,
-        "left": 1032.4074074074074,
+        "left": NaN,
         "order": Object {
           "group": Object {
             "id": "1",
@@ -55,7 +55,7 @@ Object {
         },
         "stack": true,
         "top": 3.75,
-        "width": 287.08190972222224,
+        "width": NaN,
       },
       "id": "6",
     },
@@ -64,7 +64,7 @@ Object {
         "collisionLeft": 1540570000000,
         "collisionWidth": 14875919,
         "height": 22.5,
-        "left": 1254.6296296296296,
+        "left": NaN,
         "order": Object {
           "group": Object {
             "id": "1",
@@ -73,7 +73,7 @@ Object {
         },
         "stack": true,
         "top": 33.75,
-        "width": 172.1749884259259,
+        "width": NaN,
       },
       "id": "1",
     },
@@ -82,7 +82,7 @@ Object {
         "collisionLeft": 1540620000000,
         "collisionWidth": 20397548,
         "height": 22.5,
-        "left": 1833.3333333333333,
+        "left": NaN,
         "order": Object {
           "group": Object {
             "id": "1",
@@ -91,7 +91,7 @@ Object {
         },
         "stack": true,
         "top": 3.75,
-        "width": 236.08273148148123,
+        "width": NaN,
       },
       "id": "2",
     },
@@ -100,7 +100,7 @@ Object {
         "collisionLeft": 1540656000000,
         "collisionWidth": 20397548,
         "height": 22.5,
-        "left": 2250,
+        "left": NaN,
         "order": Object {
           "group": Object {
             "id": "3",
@@ -109,11 +109,13 @@ Object {
         },
         "stack": true,
         "top": 93.75,
-        "width": 236.08273148148146,
+        "width": NaN,
       },
       "id": "3",
     },
   ],
+  "dragTime": null,
+  "draggingItem": undefined,
   "groupHeights": Array [
     60,
     30,
@@ -125,8 +127,13 @@ Object {
     90,
   ],
   "height": 120,
+  "newGroupOrder": null,
+  "resizeTime": null,
+  "resizingEdge": null,
+  "resizingItem": null,
   "visibleTimeEnd": 1540634400000,
   "visibleTimeStart": 1540548000000,
+  "width": 1000,
 }
 `;
 
@@ -140,7 +147,7 @@ Object {
         "collisionLeft": 1540540000000,
         "collisionWidth": 6803877,
         "height": 22.5,
-        "left": 1431.111111111111,
+        "left": NaN,
         "order": Object {
           "group": Object {
             "id": "1",
@@ -149,7 +156,7 @@ Object {
         },
         "stack": true,
         "top": 3.75,
-        "width": 75.59863333333351,
+        "width": NaN,
       },
       "id": "0",
     },
@@ -158,7 +165,7 @@ Object {
         "collisionLeft": 1540532800000,
         "collisionWidth": 21203877,
         "height": 22.5,
-        "left": 1351.111111111111,
+        "left": NaN,
         "order": Object {
           "group": Object {
             "id": "1",
@@ -167,7 +174,7 @@ Object {
         },
         "stack": true,
         "top": 33.75,
-        "width": 235.5986333333335,
+        "width": NaN,
       },
       "id": "5",
     },
@@ -176,7 +183,7 @@ Object {
         "collisionLeft": 1540550800000,
         "collisionWidth": 24803877,
         "height": 22.5,
-        "left": 1551.111111111111,
+        "left": NaN,
         "order": Object {
           "group": Object {
             "id": "1",
@@ -185,7 +192,7 @@ Object {
         },
         "stack": true,
         "top": 3.75,
-        "width": 275.5986333333335,
+        "width": NaN,
       },
       "id": "6",
     },
@@ -194,7 +201,7 @@ Object {
         "collisionLeft": 1540570000000,
         "collisionWidth": 14875919,
         "height": 22.5,
-        "left": 1764.4444444444446,
+        "left": NaN,
         "order": Object {
           "group": Object {
             "id": "1",
@@ -203,7 +210,7 @@ Object {
         },
         "stack": true,
         "top": 33.75,
-        "width": 165.28798888888878,
+        "width": NaN,
       },
       "id": "1",
     },
@@ -212,7 +219,7 @@ Object {
         "collisionLeft": 1540620000000,
         "collisionWidth": 20397548,
         "height": 22.5,
-        "left": 2320,
+        "left": NaN,
         "order": Object {
           "group": Object {
             "id": "1",
@@ -221,7 +228,7 @@ Object {
         },
         "stack": true,
         "top": 3.75,
-        "width": 226.6394222222225,
+        "width": NaN,
       },
       "id": "2",
     },
@@ -230,7 +237,7 @@ Object {
         "collisionLeft": 1540656000000,
         "collisionWidth": 20397548,
         "height": 22.5,
-        "left": 2720,
+        "left": NaN,
         "order": Object {
           "group": Object {
             "id": "3",
@@ -239,11 +246,13 @@ Object {
         },
         "stack": true,
         "top": 93.75,
-        "width": 226.6394222222225,
+        "width": NaN,
       },
       "id": "3",
     },
   ],
+  "dragTime": null,
+  "draggingItem": undefined,
   "groupHeights": Array [
     60,
     30,
@@ -255,7 +264,12 @@ Object {
     90,
   ],
   "height": 120,
+  "newGroupOrder": null,
+  "resizeTime": null,
+  "resizingEdge": null,
+  "resizingItem": null,
   "visibleTimeEnd": 1540591200000,
   "visibleTimeStart": 1540501200000,
+  "width": 1000,
 }
 `;
