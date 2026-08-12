@@ -2,10 +2,10 @@ import {
   Component,
   CSSProperties,
   HTMLAttributes,
-  LegacyRef,
   MouseEvent,
   MouseEventHandler,
   ReactNode,
+  Ref,
   TouchEvent,
   TouchEventHandler,
 } from 'react'
@@ -110,7 +110,7 @@ export interface ItemRendererProps<
   getResizeProps: GetResizeProps
 }
 type GetResizePropsDirection = {
-  ref: LegacyRef<HTMLDivElement>
+  ref: Ref<HTMLDivElement>
   className: string
   style: CSSProperties
 }
@@ -564,9 +564,15 @@ export default class Item<CustomItem extends TimelineItemBase<number> | Timeline
     }
   }
 
-  getItemRef = (el: HTMLElement) => (this.item = el)
-  getDragLeftRef = (el: HTMLElement) => (this.dragLeft = el)
-  getDragRightRef = (el: HTMLElement) => (this.dragRight = el)
+  getItemRef = (el: HTMLElement | null) => {
+    this.item = el ?? undefined
+  }
+  getDragLeftRef = (el: HTMLElement | null) => {
+    this.dragLeft = el ?? undefined
+  }
+  getDragRightRef = (el: HTMLElement | null) => {
+    this.dragRight = el ?? undefined
+  }
 
   getItemProps = (props: GetItemPropsParams = {}) => {
     //TODO: maybe shouldnt include all of these classes
