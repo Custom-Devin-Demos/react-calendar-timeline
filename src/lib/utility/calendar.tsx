@@ -390,15 +390,35 @@ export function getVisibleItems<
 
 const EPSILON = 0.001
 
-export function collision(a: Dimension, b: Dimension, verticalMargin: number, collisionPadding: number = EPSILON) {
-  // 2d collisions detection - https://developer.mozilla.org/en-US/docs/Games/Techniques/2D_collision_detection
-
+function horizontalCollision(a: Dimension, b: Dimension, collisionPadding: number = EPSILON) {
   return (
     a.collisionLeft + collisionPadding < b.collisionLeft + b.collisionWidth &&
-    a.collisionLeft + a.collisionWidth - collisionPadding > b.collisionLeft &&
+    a.collisionLeft + a.collisionWidth - collisionPadding > b.collisionLeft
+  )
+}
+
+function verticalCollision(a: Dimension, b: Dimension, verticalMargin: number, collisionPadding: number = EPSILON) {
+  return (
     a.top! - verticalMargin + collisionPadding < b.top! + b.height &&
     a.top! + a.height + verticalMargin - collisionPadding > b.top!
   )
+}
+
+export function collision(a: Dimension, b: Dimension, verticalMargin: number, collisionPadding: number = EPSILON) {
+  // 2d collisions detection - https://developer.mozilla.org/en-US/docs/Games/Techniques/2D_collision_detection
+
+  return horizontalCollision(a, b, collisionPadding) && verticalCollision(a, b, verticalMargin, collisionPadding)
+}
+
+/**
+ * Normalize an item height coming from consumer data so that stacking math always
+ * makes forward progress. Non-finite or non-positive heights fall back to `fallback`.
+ */
+export function sanitizeItemHeight(height: number, fallback: number) {
+  if (!Number.isFinite(height) || height <= 0) {
+    return fallback > 0 && Number.isFinite(fallback) ? fallback : 1
+  }
+  return height
 }
 
 /**
@@ -420,35 +440,51 @@ export function groupStack(
   if (item.dimensions.stack && item.dimensions.top === null) {
     item.dimensions.top = groupTop + verticalMargin
     curHeight = Math.max(curHeight, lineHeight, item.dimensions.height + verticalMargin * 2)
+
+    // Already placed items are immutable while positioning this one, so the set of
+    // horizontally overlapping candidates can be computed once instead of on every pass.
+    const candidates: ItemDimension[] = []
+    for (let j = itemIndex - 1; j >= 0; j--) {
+      const other = group[j]
+      if (
+        other.dimensions.top !== null &&
+        other.dimensions.stack &&
+        horizontalCollision(item.dimensions, other.dimensions)
+      ) {
+        candidates.push(other)
+      }
+    }
+
+    // Each reposition moves the item below one candidate, so a correct run needs at
+    // most one pass per candidate. The guard keeps malformed data from looping forever.
+    const maxIterations = candidates.length + 1
+    let iterations = 0
+    let collidingItem: null | ItemDimension = null
     do {
-      // converting it to a const create an infinite loop (why?)
-      // noinspection ES6ConvertVarToLetConst
-      var collidingItem: null | ItemDimension = null
-      //Items are placed from i=0 onwards, only check items with index < i
-      for (let j = itemIndex - 1, jj = 0; j >= jj; j--) {
-        const other = group[j]
-        if (
-          other.dimensions.top !== null &&
-          other.dimensions.stack &&
-          collision(item.dimensions, other.dimensions, verticalMargin)
-        ) {
+      collidingItem = null
+      for (let j = 0; j < candidates.length; j++) {
+        const other = candidates[j]
+        if (verticalCollision(item.dimensions, other.dimensions, verticalMargin)) {
           collidingItem = other
           break
-        } else {
-          // console.log('dont test', other.top !== null, other !== item, other.stack);
         }
       }
 
       if (collidingItem != null) {
         // There is a collision. Reposition the items above the colliding element
-        item.dimensions.top =
+        const nextTop =
           collidingItem.dimensions.top! +
           collidingItem.dimensions.height +
           /* backward compatibility where gap between items is 2 */
           verticalMargin * (itemVerticalGap !== undefined ? 1 : 2)
+        if (!(nextTop > item.dimensions.top!)) {
+          // No downward progress possible (degenerate dimensions) - stop instead of spinning
+          break
+        }
+        item.dimensions.top = nextTop
         curHeight = Math.max(curHeight, item.dimensions.top + item.dimensions.height + verticalMargin - groupTop)
       }
-    } while (collidingItem)
+    } while (collidingItem && ++iterations < maxIterations)
   }
   return {
     groupHeight: curHeight,
@@ -712,7 +748,9 @@ export function getItemDimensions<CustomItem extends TimelineItemBase<any>>({
     dimension.top = null
     dimension.order = groupOrders[_get(item, keys.itemGroupKey)]
     dimension.stack = !item.isOverlay
-    dimension.height = (item.height || lineHeight) * (typeof itemVerticalGap === 'undefined' ? itemHeightRatio : 1)
+    dimension.height =
+      sanitizeItemHeight(item.height ?? lineHeight, lineHeight) *
+      (typeof itemVerticalGap === 'undefined' ? itemHeightRatio : 1)
     return {
       id: itemId,
       dimensions: dimension as Dimension,
