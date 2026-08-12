@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres (more or less) to [Semantic Versioning](http://semver.org/).
 
 ## Unreleased
+* Item stacking now clamps non-positive/non-finite per-item `height` values to `lineHeight` and guarantees the collision-resolution loop terminates, preventing a hang from malformed item data. Stacking also scans fewer items per reposition pass.
 
 ## 0.31.0
 * Replace moment.js with Temporal API for improved timezone support and better date/time handling
