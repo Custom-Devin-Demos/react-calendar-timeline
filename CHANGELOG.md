@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres (more or less) to [Semantic Versioning](http://semver.org/).
 
 ## Unreleased
+* Support React 19: dev/type dependencies and the demo app upgraded to React 19, ref callbacks no longer return values, `defaultProps` removed from function components, `LegacyRef` replaced with `Ref`
+* Migrated the test suite off enzyme to `@testing-library/react`, restoring `npm test`
 
 ## 0.31.0
 * Replace moment.js with Temporal API for improved timezone support and better date/time handling
