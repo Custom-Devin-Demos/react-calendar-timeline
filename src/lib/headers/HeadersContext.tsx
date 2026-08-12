@@ -1,11 +1,9 @@
 import React, { ReactNode, useContext } from 'react'
-import { noop } from '../utility/generic'
 
 const defaultContextState = {
   registerScroll: () => {
     // eslint-disable-next-line
     console.warn('default registerScroll header used')
-    return noop
   },
   rightSidebarWidth: 0,
   leftSidebarWidth: 150,
